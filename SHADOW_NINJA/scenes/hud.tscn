@@ -1,0 +1,47 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="TopBar" type="Control" parent="."]
+offset_right = 1280.0
+offset_bottom = 90.0
+
+[node name="HealthBar" type="ProgressBar" parent="TopBar"]
+offset_left = 28.0
+offset_top = 24.0
+offset_right = 300.0
+offset_bottom = 48.0
+show_percentage = false
+value = 100.0
+
+[node name="StatusLabel" type="Label" parent="TopBar"]
+offset_left = 28.0
+offset_top = 52.0
+offset_right = 480.0
+offset_bottom = 82.0
+theme_override_colors/font_color = Color(0.8, 0.92, 0.9, 1)
+text = "SHADOW NINJA"
+
+[node name="DefeatPanel" type="Panel" parent="."]
+visible = false
+offset_left = 440.0
+offset_top = 240.0
+offset_right = 840.0
+offset_bottom = 480.0
+
+[node name="Title" type="Label" parent="DefeatPanel"]
+offset_left = 100.0
+offset_top = 45.0
+offset_right = 300.0
+offset_bottom = 90.0
+text = "DEFEATED"
+
+[node name="RetryButton" type="Button" parent="DefeatPanel"]
+offset_left = 115.0
+offset_top = 130.0
+offset_right = 285.0
+offset_bottom = 180.0
+text = "RETRY"
