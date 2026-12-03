@@ -1,0 +1,88 @@
+name: SHADOW NINJA - Android APK
+
+on:
+  push:
+    branches: [shadow-ninja]
+    paths:
+      - 'SHADOW_NINJA/**'
+      - '.github/workflows/shadow-ninja-android.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'SHADOW_NINJA/**'
+      - '.github/workflows/shadow-ninja-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build debug-signed Android APK
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify Android build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v godot
+          command -v keytool
+          test -d "${ANDROID_HOME:-/opt/android-sdk}" || test -d "${ANDROID_SDK_ROOT:-/opt/android-sdk}"
+          godot --version
+
+      - name: Create temporary Android debug signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /root/.android
+          if [ ! -f /root/.android/debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore /root/.android/debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=SHADOW NINJA,C=US"
+          fi
+
+      - name: Import and validate Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path SHADOW_NINJA --quit
+
+      - name: Export Android APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p SHADOW_NINJA/build
+          godot --headless --path SHADOW_NINJA \
+            --export-debug "Android" \
+            build/SHADOW_NINJA-debug.apk
+          test -s SHADOW_NINJA/build/SHADOW_NINJA-debug.apk
+
+      - name: Verify APK archive and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="SHADOW_NINJA/build/SHADOW_NINJA-debug.apk"
+          unzip -t "$APK"
+          APKSIGNER="$(find / -type f -name apksigner 2>/dev/null | head -n 1)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose "$APK"
+          else
+            echo "apksigner not found in container; archive validation passed, signature verification unavailable."
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHADOW-NINJA-Android-APK
+          path: SHADOW_NINJA/build/SHADOW_NINJA-debug.apk
+          if-no-files-found: error
+          retention-days: 14
