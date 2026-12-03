@@ -106,7 +106,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p SHADOW_NINJA/build
-          godot --headless --path SHADOW_NINJA \
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore" \
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey" \
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android" \
+          godot --headless --verbose --path SHADOW_NINJA \
             --export-debug "Android" \
             SHADOW_NINJA/build/SHADOW_NINJA-debug.apk
           test -s SHADOW_NINJA/build/SHADOW_NINJA-debug.apk
