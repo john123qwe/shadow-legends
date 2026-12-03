@@ -1,0 +1,1 @@
+Re-run Android export using Godot-supported debug-keystore environment variables.
