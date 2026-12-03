@@ -1,0 +1,1 @@
+Re-run APK export with the Android NDK and CMake required by Godot 4.3.
