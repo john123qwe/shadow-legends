@@ -1,0 +1,32 @@
+name: SHADOW NINJA - Godot validation
+
+on:
+  push:
+    branches: [shadow-ninja]
+    paths:
+      - 'SHADOW_NINJA/**'
+      - '.github/workflows/shadow-ninja-check.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'SHADOW_NINJA/**'
+      - '.github/workflows/shadow-ninja-check.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check project files
+        run: |
+          test -f SHADOW_NINJA/project.godot
+          test -f SHADOW_NINJA/scenes/main.tscn
+          test -f SHADOW_NINJA/scripts/player/player.gd
+      - name: Import and parse project
+        run: godot --headless --editor --path SHADOW_NINJA --quit
+      - name: Run main scene smoke test
+        run: timeout 20s godot --headless --path SHADOW_NINJA --quit-after 5
